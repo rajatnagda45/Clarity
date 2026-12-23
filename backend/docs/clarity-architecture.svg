@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 665" role="img" aria-labelledby="title description">
+  <title id="title">Clarity system architecture</title>
+  <desc id="description">The browser accesses FastAPI. PostgreSQL stores notebook state and jobs. A worker indexes source passages in Qdrant. FastAPI retrieves those passages and calls a model provider to stream cited responses.</desc>
+  <defs>
+    <linearGradient id="back" x2="100%" y2="100%"><stop stop-color="#0c1425"/><stop offset="1" stop-color="#132a3d"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#79dfeb"/></marker>
+  </defs>
+  <rect width="1120" height="665" rx="22" fill="url(#back)"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="54" y="68" font-size="37" font-weight="720" fill="#f4f7fc">Clarity architecture</text>
+    <text x="54" y="107" font-size="19" fill="#afc1d6">Notebook workspace, source indexing, and cited responses</text>
+    <g fill="#111d30" stroke="#416079" stroke-width="1.5">
+      <rect x="54" y="160" width="273" height="108" rx="12"/>
+      <rect x="423" y="160" width="273" height="108" rx="12"/>
+      <rect x="793" y="160" width="273" height="108" rx="12"/>
+      <rect x="54" y="400" width="273" height="108" rx="12"/>
+      <rect x="423" y="400" width="273" height="108" rx="12"/>
+      <rect x="793" y="400" width="273" height="108" rx="12"/>
+    </g>
+    <g stroke="#79dfeb" fill="none" stroke-width="2.2" marker-end="url(#arrow)">
+      <path d="M327 211h95"/><path d="M696 211h96"/><path d="M558 268v131"/><path d="M423 454h-95"/><path d="M696 454h96"/><path d="M929 400v-78H604v-53"/><path d="M191 400v-78h322v-53"/>
+    </g>
+    <g font-weight="650" font-size="23" fill="#f4f7fc">
+      <text x="74" y="201">Next.js workspace</text><text x="443" y="201">FastAPI service</text><text x="813" y="201">Supabase</text>
+      <text x="74" y="441">Model providers</text><text x="443" y="441">Background worker</text><text x="813" y="441">Qdrant</text>
+    </g>
+    <g font-size="17" fill="#afc1d6">
+      <text x="74" y="232">Sources, cited chat, and Studio</text><text x="443" y="232">Notebook and retrieval routes</text><text x="813" y="232">Auth, PostgreSQL, storage</text>
+      <text x="74" y="472">Responses and Studio output</text><text x="443" y="472">Ingest and generate content</text><text x="813" y="472">Searchable source passages</text>
+    </g>
+    <path d="M54 553h1012" stroke="#416079"/>
+    <text x="54" y="595" font-size="18" font-weight="600" fill="#79dfeb">Source → index → retrieve → answer → citation</text>
+  </g>
+</svg>
