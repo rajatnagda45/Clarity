@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { LandingNav } from "@/components/landing/landing-nav"
 import { LandingDemo } from "@/components/landing/landing-sections"
@@ -26,32 +26,30 @@ describe("Clarity landing page", () => {
     expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument()
   })
 
-  it("plays, pauses, and navigates the on-site walkthrough while keeping the YouTube link", async () => {
-    jest.useFakeTimers()
-    try {
-      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
-      render(<LandingDemo />)
-      expect(screen.getByRole("link", { name: "Watch the video on YouTube" })).toHaveAttribute(
-        "href",
-        "https://youtu.be/uK0YnGpV5z8?si=-R5uoAkP3t2Yi8yn",
-      )
+  it("opens the YouTube demo in a dialog and removes the player when dismissed", async () => {
+    const user = userEvent.setup()
+    render(<LandingDemo />)
+    expect(screen.getByRole("link", { name: "Watch the video on YouTube" })).toHaveAttribute(
+      "href",
+      "https://youtu.be/uK0YnGpV5z8?si=-R5uoAkP3t2Yi8yn",
+    )
 
-      expect(screen.getByRole("heading", { name: "Collect your research" })).toBeVisible()
-      await user.click(screen.getByRole("button", { name: "Play walkthrough" }))
-      act(() => jest.advanceTimersByTime(6000))
-      expect(screen.getByRole("heading", { name: "Ask and check the answer" })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Cited chat" }))
+    expect(screen.getByRole("heading", { name: "Ask and check the answer" })).toBeVisible()
 
-      await user.click(screen.getByRole("button", { name: "Pause" }))
-      act(() => jest.advanceTimersByTime(6000))
-      expect(screen.getByRole("button", { name: "Cited chat" })).toHaveAttribute("aria-current", "step")
+    const trigger = screen.getByRole("button", { name: "Play walkthrough" })
+    expect(screen.queryByTitle("Clarity demo video")).not.toBeInTheDocument()
+    await user.click(trigger)
+    expect(screen.getByRole("dialog", { name: "Clarity walkthrough" })).toBeVisible()
+    expect(screen.getByTitle("Clarity demo video")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/uK0YnGpV5z8?autoplay=1&playsinline=1",
+    )
 
-      await user.click(screen.getByRole("button", { name: "Studio" }))
-      expect(screen.getByRole("heading", { name: "Connect the ideas" })).toBeVisible()
-      await user.click(screen.getByRole("button", { name: "Replay" }))
-      expect(screen.getByRole("heading", { name: "Collect your research" })).toBeVisible()
-    } finally {
-      jest.useRealTimers()
-    }
+    await user.keyboard("{Escape}")
+    expect(screen.queryByTitle("Clarity demo video")).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(screen.getByRole("heading", { name: "Ask and check the answer" })).toBeVisible()
   })
 
   it("lets visitors explore the example notebook with the keyboard", async () => {

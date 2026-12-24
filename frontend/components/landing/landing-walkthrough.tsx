@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { FileText, Pause, Play, RotateCcw } from "lucide-react"
+import { useState } from "react"
+import * as Dialog from "@radix-ui/react-dialog"
+import { ArrowUpRight, FileText, Play, X } from "lucide-react"
 import { MapPreview, SourceList } from "./workspace-preview"
 
 const scenes = [
@@ -33,26 +34,13 @@ const scenes = [
   },
 ]
 
-export function LandingWalkthrough() {
+export function LandingWalkthrough({ videoId, watchUrl }: { videoId: string; watchUrl: string }) {
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(false)
   const scene = scenes[step]
-  const atEnd = step === scenes.length - 1
-
-  useEffect(() => {
-    if (!playing) return
-    const timer = window.setTimeout(() => {
-      if (atEnd) setPlaying(false)
-      else setStep(current => current + 1)
-    }, 6000)
-    return () => window.clearTimeout(timer)
-  }, [atEnd, playing, step])
-
-  const PlaybackIcon = playing ? Pause : atEnd ? RotateCcw : Play
 
   return (
     <div className="clarity-demo-card" role="group" aria-label="Clarity walkthrough">
-      <div id="clarity-demo-scene" className="clarity-demo-scene" aria-live={playing ? "off" : "polite"}>
+      <div id="clarity-demo-scene" className="clarity-demo-scene" aria-live="polite">
         <div>
           <h3>{scene.title}</h3>
           <p>{scene.detail}</p>
@@ -60,18 +48,33 @@ export function LandingWalkthrough() {
         {scene.example}
       </div>
       <div className="clarity-demo-controls">
-        <button
-          type="button"
-          className="clarity-button clarity-button-primary"
-          aria-controls="clarity-demo-scene"
-          onClick={() => {
-            if (!playing && atEnd) setStep(0)
-            setPlaying(!playing)
-          }}
-        >
-          <PlaybackIcon size={16} aria-hidden="true" />
-          {playing ? "Pause" : atEnd ? "Replay" : "Play walkthrough"}
-        </button>
+        <Dialog.Root>
+          <Dialog.Trigger type="button" className="clarity-button clarity-button-primary">
+            <Play size={16} aria-hidden="true" /> Play walkthrough
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="clarity-video-overlay" />
+            <Dialog.Content className="clarity-video-dialog" aria-describedby={undefined}>
+              <div className="clarity-video-bar">
+                <Dialog.Title>Clarity walkthrough</Dialog.Title>
+                <Dialog.Close className="clarity-video-close" aria-label="Close walkthrough">
+                  <X size={22} aria-hidden="true" />
+                </Dialog.Close>
+              </div>
+              <iframe
+                className="clarity-video-frame"
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1`}
+                title="Clarity demo video"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+              <a className="clarity-video-fallback" href={watchUrl} target="_blank" rel="noopener noreferrer">
+                Open on YouTube <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
         <div className="clarity-demo-chapters" role="group" aria-label="Walkthrough chapters">
           {scenes.map(({ label }, index) => (
             <button
@@ -79,10 +82,7 @@ export function LandingWalkthrough() {
               key={label}
               aria-current={step === index ? "step" : undefined}
               aria-controls="clarity-demo-scene"
-              onClick={() => {
-                setPlaying(false)
-                setStep(index)
-              }}
+              onClick={() => setStep(index)}
             >
               {label}
             </button>

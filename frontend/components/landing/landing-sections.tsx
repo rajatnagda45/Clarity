@@ -5,7 +5,8 @@ import { LandingWalkthrough } from "./landing-walkthrough"
 import { MapPreview, SourceList, WorkspacePreview } from "./workspace-preview"
 
 const repository = "https://github.com/rajatnagda45/Clarity"
-const demoUrl = "https://youtu.be/uK0YnGpV5z8?si=-R5uoAkP3t2Yi8yn"
+const demoVideoId = "uK0YnGpV5z8"
+const demoUrl = `https://youtu.be/${demoVideoId}?si=-R5uoAkP3t2Yi8yn`
 
 export function LandingHero({ workspaceHref }: { workspaceHref: string }) {
   return (
@@ -41,12 +42,12 @@ export function LandingDemo() {
       <div className="clarity-demo-copy">
         <p className="clarity-kicker">Product demo</p>
         <h2 id="clarity-demo-title">See Clarity in action.</h2>
-        <p className="clarity-section-intro">Play the walkthrough or jump to a chapter to see how sources, cited answers, and Studio work together.</p>
+        <p className="clarity-section-intro">Watch the demo here, or explore the sample notebook using the Sources, Cited chat, and Studio previews.</p>
         <a className="clarity-text-link" href={demoUrl} target="_blank" rel="noopener noreferrer">
           Watch the video on YouTube <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </div>
-      <LandingWalkthrough />
+      <LandingWalkthrough videoId={demoVideoId} watchUrl={demoUrl} />
     </section>
   )
 }
