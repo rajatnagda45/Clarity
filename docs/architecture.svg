@@ -1,34 +1,177 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 665" role="img" aria-labelledby="title description">
-  <title id="title">Clarity system architecture</title>
-  <desc id="description">The browser accesses FastAPI. PostgreSQL stores notebook state and jobs. A worker indexes source passages in Qdrant. FastAPI retrieves those passages and calls a model provider to stream cited responses.</desc>
-  <defs>
-    <linearGradient id="back" x2="100%" y2="100%"><stop stop-color="#0c1425"/><stop offset="1" stop-color="#132a3d"/></linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#79dfeb"/></marker>
-  </defs>
-  <rect width="1120" height="665" rx="22" fill="url(#back)"/>
-  <g font-family="system-ui, sans-serif">
-    <text x="54" y="68" font-size="37" font-weight="720" fill="#f4f7fc">Clarity architecture</text>
-    <text x="54" y="107" font-size="19" fill="#afc1d6">Notebook workspace, source indexing, and cited responses</text>
-    <g fill="#111d30" stroke="#416079" stroke-width="1.5">
-      <rect x="54" y="160" width="273" height="108" rx="12"/>
-      <rect x="423" y="160" width="273" height="108" rx="12"/>
-      <rect x="793" y="160" width="273" height="108" rx="12"/>
-      <rect x="54" y="400" width="273" height="108" rx="12"/>
-      <rect x="423" y="400" width="273" height="108" rx="12"/>
-      <rect x="793" y="400" width="273" height="108" rx="12"/>
-    </g>
-    <g stroke="#79dfeb" fill="none" stroke-width="2.2" marker-end="url(#arrow)">
-      <path d="M327 211h95"/><path d="M696 211h96"/><path d="M558 268v131"/><path d="M423 454h-95"/><path d="M696 454h96"/><path d="M929 400v-78H604v-53"/><path d="M191 400v-78h322v-53"/>
-    </g>
-    <g font-weight="650" font-size="23" fill="#f4f7fc">
-      <text x="74" y="201">Next.js workspace</text><text x="443" y="201">FastAPI service</text><text x="813" y="201">Supabase</text>
-      <text x="74" y="441">Model providers</text><text x="443" y="441">Background worker</text><text x="813" y="441">Qdrant</text>
-    </g>
-    <g font-size="17" fill="#afc1d6">
-      <text x="74" y="232">Sources, cited chat, and Studio</text><text x="443" y="232">Notebook and retrieval routes</text><text x="813" y="232">Auth, PostgreSQL, storage</text>
-      <text x="74" y="472">Responses and Studio output</text><text x="443" y="472">Ingest and generate content</text><text x="813" y="472">Searchable source passages</text>
-    </g>
-    <path d="M54 553h1012" stroke="#416079"/>
-    <text x="54" y="595" font-size="18" font-weight="600" fill="#79dfeb">Source → index → retrieve → answer → citation</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1320" role="img" aria-labelledby="title description">
+<title id="title">Clarity system architecture</title>
+<desc id="description">A layered diagram of the browser, Next.js and Supabase Auth, FastAPI routes and services, separate ingestion, cited chat and Studio workflows, and the PostgreSQL, Qdrant, file storage and observability services they use.</desc>
+<defs>
+  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#344d68" opacity=".25"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="8.5" refY="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#8aaac6"/></marker>
+  <style>
+    text {font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+    .title {font-size:42px;font-weight:730;fill:#f4f7fc}
+    .subtitle {font-size:18px;fill:#b7cadf}
+    .section {font-size:22px;font-weight:710;fill:#eef5ff}
+    .label {font-size:17px;font-weight:670;fill:#edf5ff}
+    .body {font-size:14px;fill:#b7cadf}
+    .cap {font-size:12px;font-weight:700;letter-spacing:1.7px}
+  </style>
+</defs>
+<rect width="1360" height="1320" rx="22" fill="#091424"/>
+<rect width="1360" height="1320" rx="22" fill="url(#grid)"/>
+
+<text x="34" y="43" class="cap" style="fill:#85e1ef">CLARITY / SYSTEM DESIGN</text>
+<text x="34" y="91" class="title">From sources to cited answers</text>
+<text x="36" y="121" class="subtitle">Runtime components, pipeline stages, and persistence boundaries</text>
+<rect x="32" y="152" width="380" height="184" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="50" y="173" width="3" height="39" rx="2" fill="#85e1ef" stroke="none"/>
+<text x="62" y="184" class="cap" style="fill:#85e1ef">01 · CLIENT</text>
+<text x="62" y="211" class="section">Browser and identity</text>
+<rect x="49" y="226" width="160" height="87" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="250" class="label">Next.js</text>
+<text x="61" y="271" class="body">Notebook UI</text>
+<text x="61" y="289" class="body">SSE and polling</text>
+<rect x="235" y="226" width="160" height="87" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="247" y="250" class="label">Supabase Auth</text>
+<text x="247" y="271" class="body">Session issuance</text>
+<text x="247" y="289" class="body">Token refresh</text>
+<path d="M209 269h25" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="32" y="360" width="380" height="341" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="50" y="381" width="3" height="39" rx="2" fill="#85e1ef" stroke="none"/>
+<text x="62" y="392" class="cap" style="fill:#85e1ef">02 · REQUESTS</text>
+<text x="62" y="419" class="section">FastAPI application</text>
+<rect x="49" y="434" width="346" height="72" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="458" class="label">Authentication and notebook access</text>
+<text x="61" y="479" class="body">JWT validation and ownership checks</text>
+<rect x="49" y="524" width="160" height="72" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="548" class="label">Notebooks</text>
+<text x="61" y="569" class="body">Sources and notes</text>
+<rect x="235" y="524" width="160" height="72" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="247" y="548" class="label">Documents</text>
+<text x="247" y="569" class="body">Uploads and URLs</text>
+<rect x="49" y="612" width="160" height="72" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="636" class="label">Chat</text>
+<text x="61" y="657" class="body">Messages and SSE</text>
+<rect x="235" y="612" width="160" height="72" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="247" y="636" class="label">Studio and tasks</text>
+<text x="247" y="657" class="body">Artifacts and status</text>
+<path d="M129 313v46" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="32" y="725" width="380" height="309" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="50" y="746" width="3" height="39" rx="2" fill="#85e1ef" stroke="none"/>
+<text x="62" y="757" class="cap" style="fill:#85e1ef">03 · EXECUTION</text>
+<text x="62" y="784" class="section">Services and workers</text>
+<rect x="49" y="798" width="346" height="63" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="822" class="label">Orchestration</text>
+<text x="61" y="843" class="body">Chat, generation and source processing</text>
+<rect x="49" y="873" width="346" height="63" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="897" class="label">Procrastinate worker</text>
+<text x="61" y="918" class="body">Job execution, retries and state updates</text>
+<rect x="49" y="947" width="346" height="69" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="971" class="label">Repository layer</text>
+<text x="61" y="992" class="body">SQLModel sessions and storage adapters</text>
+<path d="M222 701v23" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="450" y="152" width="878" height="278" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="468" y="173" width="3" height="39" rx="2" fill="#9ce4c5" stroke="none"/>
+<text x="480" y="184" class="cap" style="fill:#9ce4c5">04 · SOURCE INGESTION</text>
+<text x="480" y="211" class="section">Ingestion and indexing</text>
+<rect x="469" y="229" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="253" class="label">Register source</text>
+<text x="481" y="274" class="body">File, text or supported URL</text>
+<rect x="755" y="229" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="253" class="label">Schedule processing</text>
+<text x="767" y="274" class="body">Durable job or background task</text>
+<rect x="1041" y="229" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="253" class="label">Extract and normalize</text>
+<text x="1053" y="274" class="body">Document, web or transcript text</text>
+<rect x="469" y="326" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="350" class="label">Update document state</text>
+<text x="481" y="371" class="body">Persist result and chunk count</text>
+<rect x="755" y="326" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="350" class="label">Embed and index</text>
+<text x="767" y="371" class="body">Write vectors and metadata to Qdrant</text>
+<rect x="1041" y="326" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="350" class="label">Chunk text</text>
+<text x="1053" y="371" class="body">Split into searchable passages</text>
+<path d="M737 265h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1023 265h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1175 302v23" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1041 362h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M755 362h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="469" y="418" class="body">Qdrant passages carry user, notebook, and document metadata.</text>
+<rect x="450" y="454" width="878" height="278" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="468" y="475" width="3" height="39" rx="2" fill="#b2baff" stroke="none"/>
+<text x="480" y="486" class="cap" style="fill:#b2baff">05 · QUERY PATH</text>
+<text x="480" y="513" class="section">Cited chat</text>
+<rect x="469" y="531" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="555" class="label">Submit question</text>
+<text x="481" y="576" class="body">Selected source IDs and chat history</text>
+<rect x="755" y="531" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="555" class="label">Build scoped query</text>
+<text x="767" y="576" class="body">Apply user and notebook filters</text>
+<rect x="1041" y="531" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="555" class="label">Retrieve passages</text>
+<text x="1053" y="576" class="body">Dense and sparse search in Qdrant</text>
+<rect x="469" y="628" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="652" class="label">Stream and persist</text>
+<text x="481" y="673" class="body">Send SSE, store answer and citations</text>
+<rect x="755" y="628" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="652" class="label">Generate answer</text>
+<text x="767" y="673" class="body">Configured model provider</text>
+<rect x="1041" y="628" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="652" class="label">Postprocess context</text>
+<text x="1053" y="673" class="body">Reranking and confidence checks</text>
+<path d="M737 567h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1023 567h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1175 604v23" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1041 664h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M755 664h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="469" y="720" class="body">Query expansion, reranking, and confidence policy depend on the deployment configuration.</text>
+<rect x="450" y="756" width="878" height="278" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="468" y="777" width="3" height="39" rx="2" fill="#f4cf8f" stroke="none"/>
+<text x="480" y="788" class="cap" style="fill:#f4cf8f">06 · GENERATION</text>
+<text x="480" y="815" class="section">Studio artifacts</text>
+<rect x="469" y="833" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="857" class="label">Request artifact</text>
+<text x="481" y="878" class="body">Mind map, quiz, cards or audio</text>
+<rect x="755" y="833" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="857" class="label">Create content record</text>
+<text x="767" y="878" class="body">Start inline or queue a Studio job</text>
+<rect x="1041" y="833" width="268" height="73" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="857" class="label">Retrieve source context</text>
+<text x="1053" y="878" class="body">Use passages scoped to notebook</text>
+<rect x="469" y="930" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="481" y="954" class="label">Save and refresh</text>
+<text x="481" y="975" class="body">Persist outcome and refresh Studio</text>
+<rect x="755" y="930" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="767" y="954" class="label">Synthesize if requested</text>
+<text x="767" y="975" class="body">Optional Google Cloud TTS</text>
+<rect x="1041" y="930" width="268" height="72" rx="9" fill="#14263d" stroke="#3e5770"/>
+<text x="1053" y="954" class="label">Generate structured output</text>
+<text x="1053" y="975" class="body">Model creates artifact or script</text>
+<path d="M737 869h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1023 869h17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1175 906v23" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1041 966h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M755 966h-17" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="469" y="1022" class="body">Mind maps use source passages directly. Audio needs a configured speech provider.</text>
+<path d="M412 557h18V265h19" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M412 647h18v-81h19" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M412 900h18v-31h19" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="32" y="1060" width="1296" height="174" rx="15" fill="#0e1c30" stroke="#314760"/>
+<rect x="50" y="1081" width="3" height="39" rx="2" fill="#85e1ef" stroke="none"/>
+<text x="62" y="1092" class="cap" style="fill:#85e1ef">07 · PERSISTENCE</text>
+<text x="62" y="1119" class="section">Data infrastructure</text>
+<rect x="49" y="1133" width="303" height="77" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="61" y="1157" class="label">PostgreSQL</text>
+<text x="61" y="1178" class="body">Notebooks, chat, citations, job progress</text>
+<rect x="370" y="1133" width="303" height="77" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="382" y="1157" class="label">Procrastinate tables</text>
+<text x="382" y="1178" class="body">Job state, claims and retries</text>
+<rect x="690" y="1133" width="303" height="77" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="702" y="1157" class="label">Qdrant</text>
+<text x="702" y="1178" class="body">Passages, vectors and source metadata</text>
+<rect x="1010" y="1133" width="300" height="77" rx="9" fill="#14263d" stroke="#3b5069"/>
+<text x="1022" y="1157" class="label">Object or local storage</text>
+<text x="1022" y="1178" class="body">Source files and generated audio</text>
+<path d="M222 1034v25" fill="none" stroke="#8aaac6" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="32" y="1256" width="1296" height="42" rx="9" fill="#0e1c30" stroke="#314760"/>
+<text x="49" y="1283" class="cap" style="fill:#85e1ef">OPERATIONS</text>
+<text x="177" y="1283" class="body">API readiness and worker logs  ·  Request correlation IDs  ·  Optional Langfuse tracing and Sentry monitoring</text>
 </svg>

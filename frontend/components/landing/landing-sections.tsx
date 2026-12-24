@@ -208,7 +208,7 @@ export function LandingFooter() {
             </nav>
           ))}
         </div>
-        <div className="clarity-footer-bottom"><small>© {new Date().getFullYear()} Clarity</small><a href={`${repository}/blob/main/NOTICE.md#mit-license`}>MIT License <ArrowUpRight size={13} /></a></div>
+        <div className="clarity-footer-bottom"><small>© {new Date().getFullYear()} Clarity</small><a href={`${repository}#mit-license`}>MIT License <ArrowUpRight size={13} /></a></div>
       </div>
     </footer>
   )

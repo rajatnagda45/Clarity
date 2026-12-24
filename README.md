@@ -6,7 +6,7 @@
 
 Upload or link source material, select the documents relevant to your question, and follow citations back to the supporting passages. Use Studio to turn the same material into study aids and keep useful answers as notes.
 
-[Quick start](#quick-start) · [System architecture](docs/architecture.md) · [Configuration](#configuration) · [API](#api) · [Verification](#verification)
+[Quick start](#quick-start) · [System architecture](docs/architecture.md) · [Configuration](#configuration) · [API](#api) · [Troubleshooting](#troubleshooting) · [Verification](#verification)
 
 ## What Clarity does
 
@@ -19,7 +19,7 @@ Upload or link source material, select the documents relevant to your question, 
 
 ## Architecture at a glance
 
-![Clarity runtime architecture](docs/architecture.svg)
+[![Clarity architecture with client, API, worker, ingestion, retrieval, Studio, and storage layers](docs/architecture.svg)](docs/architecture.svg)
 
 | Component | Responsibility |
 | --- | --- |
@@ -102,6 +102,16 @@ The running [OpenAPI explorer](http://localhost:8000/docs) shows the current req
 - Apply the queue schema and application migrations before directing traffic to a new deployment. Preserve existing storage buckets, database volumes, and Qdrant collection names during upgrades.
 - For upload, queue, or generation failures, check API readiness, source or job status, and worker logs. [Troubleshooting](backend/docs/TROUBLESHOOTING.md)
 
+## Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| The API refuses local connections | Check [readiness](http://localhost:8000/api/v1/health/readiness), then confirm the API listen port matches `NEXT_PUBLIC_API_URL`. |
+| The browser blocks API requests | Add the exact frontend origin to `API__CORS_ORIGINS` and restart FastAPI. |
+| A source stays in processing | Check the worker process, PostgreSQL queue schema, source storage access, and Qdrant connectivity. |
+| Chat returns few or no citations | Confirm the selected sources finished indexing, then ask a question about a specific passage or topic. |
+| Studio audio generation fails | Check the Studio item status, worker logs, and Google Cloud text-to-speech credentials. |
+
 ## Verification
 
 Run the frontend checks from `frontend/`.
@@ -116,4 +126,27 @@ Backend tests live under [`backend/tests/`](backend/tests/). Use a separate test
 
 ## Repository
 
-[`frontend/`](frontend/) contains the web application. [`backend/`](backend/) contains the API, migrations, and worker. [`docs/`](docs/) covers system architecture. Copyright and license terms are in [`NOTICE.md`](NOTICE.md).
+[`frontend/`](frontend/) contains the web application. [`backend/`](backend/) contains the API, migrations, and worker. [`docs/`](docs/) covers system architecture. Copyright and permission terms are reproduced below.
+
+## MIT License
+
+Copyright (c) 2025–2026 Mohit Goyal and upstream contributors
+Copyright (c) 2026 Clarity contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

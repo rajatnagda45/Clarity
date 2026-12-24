@@ -8,7 +8,7 @@ export default function ArchitecturePage() {
         <Badge variant="secondary">Architecture</Badge>
         <h1 className="text-4xl font-bold tracking-tight">System Architecture</h1>
         <p className="text-xl text-muted-foreground">
-          Understanding how Clarity's frontend, backend, and AI services work together.
+          See how the Clarity frontend, backend, and model providers work together.
         </p>
       </div>
 
@@ -16,11 +16,12 @@ export default function ArchitecturePage() {
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">High-Level Architecture</h2>
         <div className="p-6 rounded-lg border bg-card">
-          <div className="relative w-full aspect-[12/7]">
+          <div className="relative w-full aspect-[34/33]">
             <Image
               src="/clarity-architecture.svg"
-              alt="Clarity System Architecture Diagram"
+              alt="Clarity architecture showing authentication, ingestion, cited chat, Studio, storage, and observability"
               fill
+              sizes="(min-width: 1024px) 840px, 95vw"
               className="object-contain"
             />
           </div>
@@ -45,11 +46,11 @@ export default function ArchitecturePage() {
           <div className="p-4 rounded-lg border bg-card">
             <h3 className="font-semibold mb-3">Frontend</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• Next.js 14 - React framework</li>
+              <li>• Next.js - React framework</li>
               <li>• TypeScript - Type safety</li>
               <li>• Tailwind CSS - Styling</li>
               <li>• shadcn/ui - Components</li>
-              <li>• React Query - State</li>
+              <li>• React hooks - Interface state</li>
               <li>• next-themes - Theming</li>
             </ul>
           </div>
@@ -59,7 +60,7 @@ export default function ArchitecturePage() {
               <li>• Google Gemini - LLM</li>
               <li>• Cohere - Reranking</li>
               <li>• Sentence Transformers</li>
-              <li>• Kokoro TTS - Audio</li>
+              <li>• Google Cloud Text-to-Speech - Audio</li>
               <li>• Langfuse - Observability</li>
             </ul>
           </div>
