@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, AudioLines, BookOpen, Check, ChevronDown, Cloud, FileSearch, FolderOpen, Github, Layers3, Link2, MessageSquare, Network, Play, Server, Upload, Workflow } from "lucide-react"
 import { Logo } from "@/components/logo"
+import { LandingWalkthrough } from "./landing-walkthrough"
 import { MapPreview, SourceList, WorkspacePreview } from "./workspace-preview"
 
 const repository = "https://github.com/rajatnagda45/Clarity"
@@ -40,22 +41,12 @@ export function LandingDemo() {
       <div className="clarity-demo-copy">
         <p className="clarity-kicker">Product demo</p>
         <h2 id="clarity-demo-title">See Clarity in action.</h2>
-        <p className="clarity-section-intro">See how Clarity brings sources, cited answers, and Studio tools together in one research notebook.</p>
-        <a className="clarity-text-link" href="#showcase">Try the interactive notebook <ArrowRight size={15} aria-hidden="true" /></a>
+        <p className="clarity-section-intro">Play the walkthrough or jump to a chapter to see how sources, cited answers, and Studio work together.</p>
+        <a className="clarity-text-link" href={demoUrl} target="_blank" rel="noopener noreferrer">
+          Watch the video on YouTube <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
       </div>
-      <a className="clarity-demo-card" href={demoUrl} target="_blank" rel="noopener noreferrer">
-        <div className="clarity-demo-art" aria-hidden="true">
-          <div className="clarity-demo-flow">
-            <span><FolderOpen size={21} /> Sources</span>
-            <span><Network size={21} /> Studio</span>
-          </div>
-          <span className="clarity-demo-play"><Play size={27} fill="currentColor" /></span>
-        </div>
-        <div className="clarity-demo-caption">
-          <div><strong>Clarity walkthrough</strong><span>Watch on YouTube <span className="sr-only">(opens in a new tab)</span></span></div>
-          <ArrowUpRight size={20} aria-hidden="true" />
-        </div>
-      </a>
+      <LandingWalkthrough />
     </section>
   )
 }
@@ -212,7 +203,7 @@ export function LandingCTA({ workspaceHref }: { workspaceHref: string }) {
 const footerGroups = [
   { title: "Product", links: [["Demo", "#demo"], ["Features", "#features"], ["Product tour", "#showcase"], ["Pricing", "#pricing"]] },
   { title: "Resources", links: [["Documentation", "/docs"], ["Quick start", "/docs/quick-start"], ["FAQ", "#faq"]] },
-  { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/tos"], ["Third-party terms", `${repository}/blob/main/docs/third-party-terms.md`]] },
+  { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/tos"]] },
 ]
 
 export function LandingFooter() {
