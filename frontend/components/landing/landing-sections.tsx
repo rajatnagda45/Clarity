@@ -1,21 +1,22 @@
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, BookOpen, Check, ChevronDown, Cloud, FileSearch, FolderOpen, Github, Layers3, Link2, MessageSquare, Network, Server, Upload, Workflow } from "lucide-react"
+import { ArrowRight, ArrowUpRight, AudioLines, BookOpen, Check, ChevronDown, Cloud, FileSearch, FolderOpen, Github, Layers3, Link2, MessageSquare, Network, Play, Server, Upload, Workflow } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { MapPreview, SourceList, WorkspacePreview } from "./workspace-preview"
 
 const repository = "https://github.com/rajatnagda45/Clarity"
+const demoUrl = "https://youtu.be/uK0YnGpV5z8?si=-R5uoAkP3t2Yi8yn"
 
 export function LandingHero({ workspaceHref }: { workspaceHref: string }) {
   return (
     <section id="landing-content" tabIndex={-1} className="clarity-hero" aria-labelledby="clarity-headline">
       <div className="clarity-container clarity-hero-layout">
         <div className="clarity-hero-copy">
-          <p className="clarity-badge"><span /> An open-source research workspace</p>
-          <h1 id="clarity-headline">Less searching. <em>More understanding.</em></h1>
-          <p className="clarity-hero-description">Bring your documents into one notebook, ask questions across them, and trace every cited answer back to its source.</p>
+          <p className="clarity-badge"><span /> Research notebooks</p>
+          <h1 id="clarity-headline">Ask your sources.<em>Follow the evidence.</em></h1>
+          <p className="clarity-hero-description">Bring papers, notes, and links into one notebook. Ask questions across your sources, check the cited passages, and turn what you learn into something you can use.</p>
           <div className="clarity-hero-actions">
             <Link className="clarity-button clarity-button-primary" href={workspaceHref}>{workspaceHref === "/home" ? "Open workspace" : "Get started"} <ArrowRight size={17} /></Link>
-            <a className="clarity-button clarity-button-secondary" href="#showcase">Explore the product <ArrowDown size={16} /></a>
+            <a className="clarity-button clarity-button-secondary" href="#demo"><Play size={15} aria-hidden="true" /> Watch the demo</a>
           </div>
         </div>
         <div className="clarity-hero-visual">
@@ -26,9 +27,35 @@ export function LandingHero({ workspaceHref }: { workspaceHref: string }) {
         <ul className="clarity-value-strip">
           <li><FolderOpen size={20} /><span>Multiple sources, one notebook</span></li>
           <li><Link2 size={20} /><span>Answers with source citations</span></li>
-          <li><Github size={20} /><span>Open source and self-hostable</span></li>
+          <li><Network size={20} /><span>Mind maps and study tools</span></li>
         </ul>
       </div>
+    </section>
+  )
+}
+
+export function LandingDemo() {
+  return (
+    <section id="demo" className="clarity-container clarity-section clarity-demo" aria-labelledby="clarity-demo-title">
+      <div className="clarity-demo-copy">
+        <p className="clarity-kicker">Product demo</p>
+        <h2 id="clarity-demo-title">See Clarity in action.</h2>
+        <p className="clarity-section-intro">See how Clarity brings sources, cited answers, and Studio tools together in one research notebook.</p>
+        <a className="clarity-text-link" href="#showcase">Try the interactive notebook <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      <a className="clarity-demo-card" href={demoUrl} target="_blank" rel="noopener noreferrer">
+        <div className="clarity-demo-art" aria-hidden="true">
+          <div className="clarity-demo-flow">
+            <span><FolderOpen size={21} /> Sources</span>
+            <span><Network size={21} /> Studio</span>
+          </div>
+          <span className="clarity-demo-play"><Play size={27} fill="currentColor" /></span>
+        </div>
+        <div className="clarity-demo-caption">
+          <div><strong>Clarity walkthrough</strong><span>Watch on YouTube <span className="sr-only">(opens in a new tab)</span></span></div>
+          <ArrowUpRight size={20} aria-hidden="true" />
+        </div>
+      </a>
     </section>
   )
 }
@@ -37,8 +64,8 @@ export function LandingFeatures() {
   return (
     <section id="features" className="clarity-section clarity-container">
       <p className="clarity-kicker">Features</p>
-      <h2>The source is always in reach.</h2>
-      <p className="clarity-section-intro">Read, compare, and work with your material in the same workspace.</p>
+      <h2>From cited answers to connected ideas.</h2>
+      <p className="clarity-section-intro">Keep the material you read and the work it leads to in the same notebook.</p>
       <div className="clarity-feature-grid">
         <article className="clarity-card clarity-feature-chat">
           <span className="clarity-feature-icon"><MessageSquare size={21} /></span>
@@ -131,7 +158,7 @@ export function LandingPricing({ workspaceHref }: { workspaceHref: string }) {
           <h3><Server size={21} /> Self-hosted</h3>
           <p className="clarity-price">Free <small>open-source software</small></p>
           <p>Run Clarity on your own infrastructure. Hosting and AI provider charges may apply.</p>
-          <ul><li><Check size={16} /> Source code under the MIT license</li><li><Check size={16} /> Configure your own services</li></ul>
+          <ul><li><Check size={16} /> Run the web app and API locally</li><li><Check size={16} /> Configure your own services</li></ul>
           <a className="clarity-button clarity-button-secondary" href={repository}>View on GitHub <ArrowUpRight size={16} /></a>
         </article>
         <article className="clarity-card clarity-price-cloud">
@@ -183,9 +210,9 @@ export function LandingCTA({ workspaceHref }: { workspaceHref: string }) {
 }
 
 const footerGroups = [
-  { title: "Product", links: [["Features", "#features"], ["Product tour", "#showcase"], ["Pricing", "#pricing"]] },
+  { title: "Product", links: [["Demo", "#demo"], ["Features", "#features"], ["Product tour", "#showcase"], ["Pricing", "#pricing"]] },
   { title: "Resources", links: [["Documentation", "/docs"], ["Quick start", "/docs/quick-start"], ["FAQ", "#faq"]] },
-  { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/tos"]] },
+  { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/tos"], ["Third-party terms", `${repository}/blob/main/docs/third-party-terms.md`]] },
 ]
 
 export function LandingFooter() {
@@ -208,7 +235,10 @@ export function LandingFooter() {
             </nav>
           ))}
         </div>
-        <div className="clarity-footer-bottom"><small>© {new Date().getFullYear()} Clarity</small><a href={`${repository}#mit-license`}>MIT License <ArrowUpRight size={13} /></a></div>
+        <div className="clarity-footer-bottom">
+          <small>© {new Date().getFullYear()} Clarity</small>
+          <a href="https://x.com/RajatNagda" target="_blank" rel="noopener noreferrer">@RajatNagda on X <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
       </div>
     </footer>
   )

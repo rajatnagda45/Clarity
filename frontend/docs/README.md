@@ -126,7 +126,3 @@ frontend/
 | `pnpm test` | Run tests |
 | `pnpm test:watch` | Run tests in watch mode |
 | `pnpm test:coverage` | Run tests with coverage |
-
-## License
-
-MIT License

@@ -7,6 +7,7 @@ import { useTheme } from "next-themes"
 import { Logo } from "@/components/logo"
 
 const links = [
+  ["#demo", "Demo"],
   ["#features", "Features"],
   ["#how-it-works", "How it works"],
   ["#showcase", "Product tour"],
