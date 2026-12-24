@@ -1,33 +1,39 @@
-<p align="center"><img width="62" height="62" src="frontend/public/clarity-mark.svg" alt="Clarity mark"></p>
+<p align="center"><img width="64" height="64" src="frontend/public/clarity-mark.svg" alt="Clarity mark"></p>
 
 # Clarity
 
-**Ask questions across your sources. Follow answers back to the evidence.**
+**A notebook workspace for asking questions across your sources and checking the evidence behind each answer.**
 
-Clarity is a research workspace that keeps documents, cited chat, and study materials in one notebook. Add a source, ask a question, and open the cited passage to verify the answer.
+Upload or link source material, select the documents relevant to your question, and follow citations back to the supporting passages. Use Studio to turn the same material into study aids and keep useful answers as notes.
 
-| Workflow | What you can do |
+[Quick start](#quick-start) · [System architecture](docs/architecture.md) · [Configuration](#configuration) · [API](#api) · [Verification](#verification)
+
+## What Clarity does
+
+| Workflow | Capabilities |
 | --- | --- |
-| Collect | Upload documents, paste text, or add supported web and YouTube links. |
-| Investigate | Ask across selected sources and inspect the citations in a streamed answer. |
-| Review | Generate mind maps, flashcards, and quizzes in Studio. Audio overviews require a configured text-to-speech provider. |
-| Organize | Save useful answers as notes and keep them alongside their sources. |
+| Collect sources | Organize documents, pasted text, and supported web and YouTube links into notebooks. Processing happens in the background when the queue is enabled. |
+| Ask and verify | Chat across selected sources. Answers can stream as they are generated, with citations that identify supporting passages and page numbers when available. |
+| Build study materials | Generate expandable mind maps, flashcards, quizzes, and optional audio overviews. Audio generation needs a configured text-to-speech provider. |
+| Keep useful findings | Save answers as notes alongside the sources and conversation that informed them. |
 
-## Architecture
+## Architecture at a glance
 
-![Clarity architecture showing the browser, API, storage, indexing worker, and retrieval and generation paths](docs/architecture.svg)
+![Clarity runtime architecture](docs/architecture.svg)
 
-| Directory | Role |
+| Component | Responsibility |
 | --- | --- |
-| [`frontend/`](frontend/) | Next.js notebook workspace, public site, authentication UI, and API client |
-| [`backend/`](backend/) | FastAPI routes, source processing, retrieval, generation, and background jobs |
-| [`docs/`](docs/) | System architecture and deployment notes |
+| **Next.js frontend** | Notebook and Studio interfaces, Supabase session handling, streaming chat display, and status polling. |
+| **FastAPI backend** | Bearer-token validation, notebook access checks, ingestion and generation endpoints, and chat streaming. |
+| **PostgreSQL and Procrastinate** | Notebook metadata, chat, citations, generated content, and persistent jobs. |
+| **Qdrant and LlamaIndex** | Index source passages and retrieve context using notebook and document filters. |
+| **Configured storage and providers** | Store source files and generated audio. Run embeddings, model inference, and optional text-to-speech. |
 
-When a source is added, the API records it and queues processing. The worker extracts and indexes searchable passages in Qdrant. Chat retrieves passages for the authenticated notebook, generates an answer, and streams it with citations. Supabase provides authentication, PostgreSQL, and object storage when configured.
+For component boundaries, ingestion and chat sequences, the data model, and deployment modes, see the [complete system architecture](docs/architecture.md).
 
-## Run locally
+## Quick start
 
-Use Node.js 22 with pnpm, Python 3.12, PostgreSQL or Supabase, a Qdrant instance, and credentials for a supported model provider.
+**Prerequisites** · Node.js 22, pnpm, Python 3.12, Supabase Auth, a reachable PostgreSQL database, Qdrant, and credentials for a supported model provider. PostgreSQL can be supplied by the same Supabase project or provisioned separately.
 
 ```bash
 git clone https://github.com/rajatnagda45/Clarity.git
@@ -36,9 +42,7 @@ cp frontend/.env.example frontend/.env.local
 cp backend/.env.example backend/.env
 ```
 
-Set the Supabase project URL and publishable key in the frontend file. The frontend reads the publishable key from `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure `DATABASE_URL`, `SUPABASE_URL`, `QDRANT_HOST`, and the required server-side provider and storage credentials in the backend file.
-
-Start the backend from `backend/` after creating or provisioning the database.
+Fill in the configuration below. Then initialize a **new** database and start the backend from the repository root. On an existing deployment, check its migration state before applying schemas.
 
 ```bash
 cd backend
@@ -50,7 +54,7 @@ alembic upgrade head
 uvicorn src.app:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, start the frontend from the repository root.
+From the repository root in a second terminal, start the frontend.
 
 ```bash
 cd frontend
@@ -58,24 +62,58 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the workspace](http://localhost:3000) or [the API explorer](http://localhost:8000/docs). If you deploy the web app and API separately, configure the frontend API URL and set the backend’s `API__CORS_ORIGINS` to the deployed frontend origin.
+Open [the web app](http://localhost:3000) and [the API explorer](http://localhost:8000/docs). Sign in, create a notebook, add a small text or PDF source, wait for processing to finish, and ask a question about the source.
 
-## Documentation
+### Configuration
 
-- [Architecture and data flow](docs/architecture.md)
-- [Backend service setup](backend/docs/SETUP.md)
-- [Backend configuration](backend/docs/CONFIGURATION.md)
-- [Frontend configuration](frontend/docs/CONFIGURATION.md)
-- [Supabase email templates](backend/docs/SUPABASE_EMAIL_TEMPLATES.md)
+| Setting | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend | Supabase project URL and browser publishable key. The environment variable retains the `ANON_KEY` name. |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL` | Frontend | Backend base URL and web app URL. |
+| `DATABASE_URL`, `SUPABASE_URL` | Backend | PostgreSQL connection and Supabase project used for auth validation. |
+| `QDRANT_HOST`, `QDRANT_COLLECTION_NAME` | Backend | Vector database and collection. Set `QDRANT_API_KEY` if your instance requires one. |
+| `LLM__PROVIDER` and provider credentials | Backend | Model selection and server-side authentication. |
+| `STORAGE_PROVIDER`, `STORAGE_URL`, `SUPABASE_KEY` | Backend | Source and audio storage. Supabase storage uses server-side credentials and configured buckets. |
+| `API__CORS_ORIGINS` | Backend | Allowed web app origins when the frontend and API are served separately. |
+| `USE_TASK_QUEUE`, `ENABLE_EMBEDDED_WORKER` | Backend | Enable queue-backed paths and select an embedded worker or a separately deployed worker. |
 
-Existing deployments can point `QDRANT_COLLECTION_NAME` and database configuration at their current data stores. Preserve existing Docker volumes when changing Compose deployment names.
+Keep server credentials in the backend environment. Use the [frontend configuration guide](frontend/docs/CONFIGURATION.md) and [backend configuration reference](backend/docs/CONFIGURATION.md) for integration-specific options.
+
+## API
+
+Routes below are relative to `/api/v1`. Notebook, document, chat, generation, and task routes use an authenticated session.
+
+| Method and route | Use |
+| --- | --- |
+| `GET /notebooks` | List accessible notebooks. |
+| `POST /documents/upload` | Add a source file. |
+| `POST /documents/url` | Process a supported URL. |
+| `POST /chat/{notebook_id}/message` | Ask a question, with optional server-sent events. |
+| `POST /generation/{notebook_id}/generate` | Generate Studio content. |
+| `GET /tasks/{job_id}` | Read job status for a queued operation. |
+| `GET /health/readiness` | Check whether the API is ready to serve requests. |
+
+The running [OpenAPI explorer](http://localhost:8000/docs) shows the current request and response schemas. See also the [API guide](backend/docs/API.md).
+
+## Deploy and operate
+
+- Deploy `frontend/` as the Next.js app and `backend/` as the FastAPI service. [Backend deployment guide](backend/docs/DEPLOYMENT.md)
+- For an independent worker, disable the embedded worker in the API process and provision a worker against the same PostgreSQL, storage, and Qdrant settings. [Coolify configuration](backend/docker-compose.coolify.yml)
+- Apply the queue schema and application migrations before directing traffic to a new deployment. Preserve existing storage buckets, database volumes, and Qdrant collection names during upgrades.
+- For upload, queue, or generation failures, check API readiness, source or job status, and worker logs. [Troubleshooting](backend/docs/TROUBLESHOOTING.md)
 
 ## Verification
 
+Run the frontend checks from `frontend/`.
+
 ```bash
-cd frontend
 pnpm exec tsc --noEmit --incremental false
 pnpm test --runInBand __tests__/components/landing.test.tsx __tests__/components/chat-voice.test.tsx
+pnpm build
 ```
 
-See [the license](LICENSE) and [upstream attribution](NOTICE.md).
+Backend tests live under [`backend/tests/`](backend/tests/). Use a separate test database before running integration suites.
+
+## Repository
+
+[`frontend/`](frontend/) contains the web application. [`backend/`](backend/) contains the API, migrations, and worker. [`docs/`](docs/) covers system architecture. Copyright and license terms are in [`NOTICE.md`](NOTICE.md).
